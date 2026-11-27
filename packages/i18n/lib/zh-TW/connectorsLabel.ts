@@ -79,6 +79,7 @@ export const zhTWConnectorsLabel: Record<string, Record<string, string>> = {
     active_n: 'TCP 接收批次數',
   },
   kafka_producer: {
+    kafka_client_id: 'Kafka 用戶端 ID',
     authentication_endpoint: 'Roles Anywhere 端點',
     authentication_region: 'AWS 區域',
     authentication_type: '認證類型',

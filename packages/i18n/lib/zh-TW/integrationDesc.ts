@@ -239,6 +239,8 @@ export const zhTWIntegrationDesc: Record<string, Record<string, string>> = {
     partitions_limit: '限制生產者能夠傳送訊息的最大分割區數量。',
   },
   kafka_producer: {
+    kafka_client_id:
+      'EMQX 在 Kafka 協定請求標頭中傳送此識別碼。Kafka 將它與驗證使用者的身分一起用於配額和指標統計。留空時由 EMQX 選擇識別碼，最長為 32,767 個 UTF-8 位元組。',
     bootstrap_hosts: '用逗號分隔的 <code>host[:port]</code> 主機列表。預設連接埠號為 9092。',
     authentication: '認證參數。',
     authentication_endpoint: 'AWS IAM Roles Anywhere 憑證行程提供 API 的端點。',
@@ -634,7 +636,7 @@ export const zhTWIntegrationDesc: Record<string, Record<string, string>> = {
     ciphers:
       '此設定儲存由逗號分隔的 TLS 密碼套件名稱。支援的套件如下\n- TLS_AES_256_GCM_SHA384\n- TLS_AES_128_GCM_SHA256\n- TLS_CHACHA20_POLY1305_SHA256\n- TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\n- TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\n- TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n- TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256',
     field_types:
-      '以鍵值對形式為寫入 EMQX Tables 的欄位明確指定資料類型，鍵為欄位名稱，值為目標資料類型。',
+      '為 EMQX Tables 自動建立資料表時的欄位指定類型。鍵為寫入語法中的欄位名稱，類型目前僅支援 <code>json2</code>。欄位缺少時會略過。欄位值必須是 JSON 物件或 <code>null</code>，物件內可包含陣列。如果某個值無法編碼為 JSON2，則不會傳送該資料表的整批資料。',
   },
   dameng: {
     dsn: 'odbc.ini 中設定的 ODBC 資料來源名稱。設定後將忽略伺服器地址、連接埠、驅動和字元集；使用者名稱和密碼留空時使用 DSN 中的憑據。',

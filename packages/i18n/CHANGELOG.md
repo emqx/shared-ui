@@ -4,7 +4,8 @@
 
 ### Patch Changes
 
-- Add English, Simplified Chinese, and Traditional Chinese labels and descriptions for the EMQX Tables `field_types` action setting.
+- Add English, Simplified Chinese, and Traditional Chinese labels and descriptions for the EMQX Tables `field_types` action setting. Explain the supported JSON2 values and how invalid values affect writes to the target table.
+- Add English, Simplified Chinese, and Traditional Chinese labels and descriptions for the optional Kafka producer connector client ID (`kafka_client_id`).
 - Add NATS connector and action translations.
 - Add translations for HTTP connector active health checks.
 

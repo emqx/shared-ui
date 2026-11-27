@@ -259,6 +259,8 @@ Note: this parameter only takes effect when the <code>Driver Type</code> set to 
       'Limits the maximum number of partitions to which a producer can send messages.',
   },
   kafka_producer: {
+    kafka_client_id:
+      'EMQX sends this identifier in Kafka protocol request headers. Kafka uses it together with the authenticated user identity for quotas and metrics. Leave it blank to let EMQX choose the identifier. The maximum length is 32,767 UTF-8 bytes.',
     bootstrap_hosts:
       'A comma separated list of Kafka <code>host[:port]</code> endpoints to bootstrap the client. Default port number is 9092.',
     authentication: 'Authentication configs.',
@@ -704,7 +706,7 @@ Note: this parameter only takes effect when the <code>Driver Type</code> set to 
 - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
 - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`,
     field_types:
-      'Specify explicit data types for fields written to EMQX Tables as key-value pairs mapping field names to target data types.',
+      'Specify field types when EMQX Tables automatically creates a table. Use field names from the write syntax as keys. The only supported type is <code>json2</code>. Missing fields are omitted. If present, a field value must be a JSON object or <code>null</code>. Objects may contain arrays. If a value cannot be encoded as JSON2, the batch for that table is not sent.',
   },
   dameng: {
     dsn: 'ODBC data source name in odbc.ini. When set, server, port, driver and charset are ignored. Leave username and password empty to use the DSN credentials.',
