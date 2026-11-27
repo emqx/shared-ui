@@ -79,6 +79,7 @@ export const enConnectorsLabel: Record<string, Record<string, string>> = {
     active_n: 'Active N',
   },
   kafka_producer: {
+    kafka_client_id: 'Kafka Client ID',
     authentication_endpoint: 'Roles Anywhere Endpoint',
     authentication_region: 'AWS Region',
     authentication_type: 'Authentication Type',

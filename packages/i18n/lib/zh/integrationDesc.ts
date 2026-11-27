@@ -238,6 +238,8 @@ export const zhIntegrationDesc: Record<string, Record<string, string>> = {
     partitions_limit: '限制生产者能够发送消息的最大分区数量。',
   },
   kafka_producer: {
+    kafka_client_id:
+      'EMQX 在 Kafka 协议请求头中发送此标识。Kafka 将它与认证用户的身份一起用于配额和指标统计。留空时由 EMQX 选择标识，最长为 32,767 个 UTF-8 字节。',
     bootstrap_hosts: '用逗号分隔的 <code>host[:port]</code> 主机列表。默认端口号为 9092。',
     authentication: '认证参数。',
     authentication_endpoint: 'AWS IAM Roles Anywhere 凭证进程提供 API 的端点。',
@@ -637,7 +639,7 @@ export const zhIntegrationDesc: Record<string, Record<string, string>> = {
 - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
 - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`,
     field_types:
-      '以键值对形式为写入 EMQX Tables 的字段显式指定数据类型，键为字段名，值为目标数据类型。',
+      '为 EMQX Tables 自动建表时的字段指定类型。键为写入语法中的字段名，类型目前仅支持 <code>json2</code>。字段缺失时会跳过。字段值必须是 JSON 对象或 <code>null</code>，对象内可包含数组。如果某个值无法编码为 JSON2，则不会发送该表的整批数据。',
   },
   dameng: {
     dsn: 'odbc.ini 中配置的 ODBC 数据源名称。设置后将忽略服务器地址、端口、驱动和字符集；用户名和密码留空时使用 DSN 中的凭据。',
