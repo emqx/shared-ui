@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Handle, Position } from '@vue-flow/core'
+import { Handle, Position } from '@xyflow/vue'
 import { NodeType } from '@emqx/shared-ui-constants'
 
 const props = defineProps({
