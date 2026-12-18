@@ -21,8 +21,8 @@
 import { computed, PropType } from 'vue'
 import { ElIcon } from 'element-plus'
 import { Delete } from '@element-plus/icons-vue'
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, useVueFlow } from '@vue-flow/core'
-import type { Position } from '@vue-flow/core'
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, useVueFlow } from '@xyflow/vue'
+import type { Position } from '@xyflow/vue'
 
 const props = defineProps({
   id: {
