@@ -1,5 +1,11 @@
 # @emqx/shared-ui-utils
 
+## 0.0.30
+
+### Patch Changes
+
+- Externalize runtime and peer dependencies in the Vite library build, enable `preserveModules` with `"sideEffects": false` for ESM tree-shaking, upgrade `papaparse` to `^5.7.2`, and move `vue` (`^3.5.42`) and `vue-i18n` (`^11.4.22`) to `peerDependencies`.
+
 ## 0.0.29
 
 ### Patch Changes
