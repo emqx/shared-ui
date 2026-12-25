@@ -1,23 +1,22 @@
 import { FlowNodeType, FrontendSinkType, ProcessingType } from '@emqx/shared-ui-constants'
 import useFlowNode from './useFlowNode'
 import { useFlowLocale } from './useFlowLocale'
-import type { Node } from '@vue-flow/core'
-import type { ConnectionEdge } from '../types'
+import type { ConnectionEdge, FlowGraphNode } from '../types'
 
 export default (): {
   checkConnection: (
     edge: ConnectionEdge,
     customValidator?: (edge: ConnectionEdge) => string,
   ) => Promise<void>
-  isInputNode: (node: Node) => boolean
-  isOutputNode: (node: Node) => boolean
-  isDefaultNode: (node: Node) => boolean
+  isInputNode: (node: FlowGraphNode) => boolean
+  isOutputNode: (node: FlowGraphNode) => boolean
+  isDefaultNode: (node: FlowGraphNode) => boolean
 } => {
   const { t } = useFlowLocale()
 
-  const isInputNode = (node: Node) => node.type === FlowNodeType.Input
-  const isOutputNode = (node: Node) => node.type === FlowNodeType.Output
-  const isDefaultNode = (node: Node) => node.type === FlowNodeType.Default
+  const isInputNode = (node: FlowGraphNode) => node.type === FlowNodeType.Input
+  const isOutputNode = (node: FlowGraphNode) => node.type === FlowNodeType.Output
+  const isDefaultNode = (node: FlowGraphNode) => node.type === FlowNodeType.Default
   const { isBridgerNode, isActionBridgeNode, isWithFallbackNodes, isLikeFunctionType } =
     useFlowNode()
   const checkConnection = async (
