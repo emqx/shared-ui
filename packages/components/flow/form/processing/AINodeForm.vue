@@ -99,8 +99,7 @@ import CustomFormItem from '../../../common/CustomFormItem.vue'
 import CustomInputPassword from '../../../common/CustomInputPassword.vue'
 import InputWithOptions from '../../../common/InputWithOptions.vue'
 import InputWithTextEditDialog from '../../../common/InputWithTextEditDialog.vue'
-import type { Node } from '@vue-flow/core'
-import type { AIAnthropicConfig, AIConfig, AIDecisionsConfig } from '../../types'
+import type { AIAnthropicConfig, AIConfig, AIDecisionsConfig, FlowGraphNode } from '../../types'
 
 const defaultModelOptsMap = new Map<ProcessingType | OptionalProcessingType, string[]>([
   [ProcessingType.AIOpenAI, aiModels.openai],
@@ -117,7 +116,7 @@ const props = defineProps<{
   inputNumberComponent: Component
   tipComponent: Component
   modelOptsMap?: Map<ProcessingType | OptionalProcessingType, Array<string>>
-  nodes?: Array<Node>
+  nodes?: Array<FlowGraphNode>
 }>()
 const emit = defineEmits<{
   (e: 'update:modelValue', val: AIConfig): void

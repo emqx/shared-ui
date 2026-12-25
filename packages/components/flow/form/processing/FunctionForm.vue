@@ -107,7 +107,7 @@
 import { get, isFunction, set } from 'lodash'
 import { ElTable, ElTableColumn, ElButton, ElForm, ElFormItem, ElInput, ElIcon } from 'element-plus'
 import { Delete, Plus } from '@element-plus/icons-vue'
-import type { Node } from '@vue-flow/core'
+import type { FlowGraphNode } from '../../types'
 import Schema, { type Rules, type ValidateError } from 'async-validator'
 import {
   Component,
@@ -142,7 +142,7 @@ const props = defineProps({
     default: false,
   },
   nodes: {
-    type: Array as PropType<Array<Node>>,
+    type: Array as PropType<Array<FlowGraphNode>>,
   },
   availableFields: {
     type: Array as PropType<Array<string>>,
