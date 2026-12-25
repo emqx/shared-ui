@@ -3,14 +3,14 @@
     <Handle v-if="nodeType !== NodeType.Source" :position="Position.Left" type="target" />
     <Handle v-if="hasNextTarget" :position="Position.Right" type="source" />
     <div class="square"></div>
-    <p class="label">{{ data?.label }}</p>
+    <p class="label">{{ data?.data?.label ?? data?.label }}</p>
     <p class="desc">{{ data?.data?.desc }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Handle, Position } from '@vue-flow/core'
+import { Handle, Position } from '@xyflow/vue'
 import { NodeType } from '@emqx/shared-ui-constants'
 
 const props = defineProps({

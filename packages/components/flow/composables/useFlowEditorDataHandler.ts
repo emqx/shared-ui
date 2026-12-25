@@ -11,7 +11,6 @@ import {
   AIProviderType,
 } from '@emqx/shared-ui-constants'
 import { checkNeedRequestAPI, getBridgeKey } from '@emqx/shared-ui-utils'
-import { Node } from '@vue-flow/core'
 import { groupBy, omit } from 'lodash'
 import { useFlowLocale } from './useFlowLocale'
 import useHandleFlowDataUtils from './useHandleFlowDataUtils'
@@ -24,6 +23,7 @@ import type {
   FallbackAction,
   FlowDataItemForSubmit,
   FlowDataMap,
+  FlowGraphNode,
   NodeData,
   NodesAfterGroup,
 } from '../types'
@@ -32,7 +32,7 @@ import useFlowEdge from './useFlowEdge'
 export default (): {
   getFromDataFromNodes: (nodes: Array<NodeData>, useNewPrefix?: boolean) => Array<string>
   getFieldsExpressionsFromNode: (nodes: Array<NodeData>, edges: Array<EdgeData>) => string
-  getFallbackItemDataFromNode: (node: NodeData | Node) => FallbackAction | undefined
+  getFallbackItemDataFromNode: (node: NodeData | FlowGraphNode) => FallbackAction | undefined
   getFilterStrFromNodes: (nodes: Array<NodeData>) => string
   getBridgesFromNodes: (nodes: Array<NodeData>) => Array<BridgeData>
   getAIProvidersAndCompletionsFromNodes: (
@@ -181,7 +181,7 @@ export default (): {
     const otherDefaultNodes = defaultNodes.filter(
       (node) => node.id !== firstDefaultNode.id && node.id !== lastDefaultNode.id,
     )
-    const findNodeEdges = (node: NodeData | Node, isToNode: boolean): Array<EdgeData> =>
+    const findNodeEdges = (node: NodeData | FlowGraphNode, isToNode: boolean): Array<EdgeData> =>
       edges.filter(({ sourceNode, targetNode }) =>
         isToNode ? targetNode.id === node.id : sourceNode.id === node.id,
       )
@@ -466,7 +466,9 @@ export default (): {
     }, [])
     return bridgeDataArr
   }
-  const getFallbackItemDataFromNode = (node: NodeData | Node): FallbackAction | undefined => {
+  const getFallbackItemDataFromNode = (
+    node: NodeData | FlowGraphNode,
+  ): FallbackAction | undefined => {
     const { specificType, formData } = node?.data || {}
     if (isBridgerNode(node)) {
       return {

@@ -3,8 +3,8 @@ import { unionBy } from 'lodash'
 import { Ref, ref } from 'vue'
 import useFlowNode from './useFlowNode'
 import useGenerateFlowDataUtils from './useGenerateFlowDataUtils'
-import type { Edge, Node } from '@vue-flow/core'
-import type { AICompletionProfile, AIProviderForm, GroupedNode } from '../types'
+import type { Edge } from '@xyflow/vue'
+import type { AICompletionProfile, AIProviderForm, FlowGraphNode, GroupedNode } from '../types'
 
 export default (): {
   initialAIData: Ref<{
@@ -12,10 +12,10 @@ export default (): {
     completion: Array<string>
   }>
   addAIRecordDataToNodes: (
-    nodes: Node[],
+    nodes: FlowGraphNode[],
     getAICompletionProfileDetail: (name: string) => Promise<AICompletionProfile>,
     getAIProviderDetail: (name: string) => Promise<AIProviderForm>,
-  ) => Promise<Node[]>
+  ) => Promise<FlowGraphNode[]>
   updateInitialAIDataAfterRemoveAINode: (
     uselessProvider: Array<string>,
     uselessCompletion: Array<string>,
@@ -47,7 +47,7 @@ export default (): {
   }
 
   const addAIRecordDataToNodes = async (
-    nodes: Array<Node>,
+    nodes: Array<FlowGraphNode>,
     getAICompletionProfileDetail: (name: string) => Promise<AICompletionProfile>,
     getAIProviderDetail: (name: string) => Promise<AIProviderForm>,
   ) => {
@@ -82,7 +82,7 @@ export default (): {
       (completion) => !uselessCompletion.includes(completion),
     )
   }
-  const addFallbackNodeToNodes = (fallbackNode: Node, nodes: GroupedNode) => {
+  const addFallbackNodeToNodes = (fallbackNode: FlowGraphNode, nodes: GroupedNode) => {
     const sinkNodeIndex = nodes[NodeType.Sink].findIndex((item) => item.id === fallbackNode.id)
     if (sinkNodeIndex > -1) {
       nodes[NodeType.Sink].splice(sinkNodeIndex, 1)

@@ -1,6 +1,6 @@
 import { createRandomString } from '@emqx/shared-ui-utils'
 import { FALLBACK_EDGE_STYLE, NodeType } from '@emqx/shared-ui-constants'
-import type { Edge, Node } from '@vue-flow/core'
+import type { Edge, Node } from '@xyflow/vue'
 import { useFlowLocale } from './useFlowLocale'
 
 export default (): {

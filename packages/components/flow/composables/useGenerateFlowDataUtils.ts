@@ -31,12 +31,13 @@ import {
   createRandomString,
 } from '@emqx/shared-ui-utils'
 import { escapeRegExp, isUndefined, omit } from 'lodash'
-import ELK from 'elkjs/lib/elk.bundled'
-import { Edge, type Node } from '@vue-flow/core'
+import ELK from 'elkjs/lib/elk.bundled.js'
+import type { Edge } from '@xyflow/vue'
 import type {
   AICompletionProfile,
   AIProviderForm,
   FilterFormData,
+  FlowGraphNode,
   FunctionItem,
   GroupedNode,
 } from '../types'
@@ -65,29 +66,37 @@ export default (
   detectWhereSqlEditedWay: (whereSql: string) => EditedWay
   generateFunctionFormFromExpression: (expression: string) => Array<FunctionItem> | undefined
   addAIRecordToAINode: (
-    node: Node,
+    node: FlowGraphNode,
     provider?: AIProviderForm,
     completion?: AICompletionProfile,
-  ) => Node
-  generateFallbackEdge: (source: Node, target: Node, style?: Record<string, string>) => Edge
+  ) => FlowGraphNode
+  generateFallbackEdge: (
+    source: FlowGraphNode,
+    target: FlowGraphNode,
+    style?: Record<string, string>,
+  ) => Edge
   countNodesPosition: (nodes: GroupedNode, edgeArr: Array<Edge>) => Promise<void>
-  isRemovedBridge: (node: Node) => boolean
-  addFlagToRemovedBridgeNode: (node: Node) => Node
-  addFlagToRemovedAINode: (node: Node) => Node
-  addFallbackFlagToNodes: (nodes: Array<Node>) => Array<Node>
+  isRemovedBridge: (node: FlowGraphNode) => boolean
+  addFlagToRemovedBridgeNode: (node: FlowGraphNode) => FlowGraphNode
+  addFlagToRemovedAINode: (node: FlowGraphNode) => FlowGraphNode
+  addFallbackFlagToNodes: (nodes: Array<FlowGraphNode>) => Array<FlowGraphNode>
   generateEdgesFromNodes: (nodes: GroupedNode) => Array<Edge>
   createInitNodes: () => GroupedNode
   generateNodesBaseRuleFrom: (
     fromArr: Array<string>,
     getTypeLabel: (type: string) => string,
-    getNodeInfo: (node: Node) => string,
+    getNodeInfo: (node: FlowGraphNode) => string,
     getSpecificType: (type: string) => string,
-  ) => Array<Node>
-  generateEdgeFromTwoNodes: (source: Node, target: Node, style?: CSSProperties) => Edge
+  ) => Array<FlowGraphNode>
+  generateEdgeFromTwoNodes: (
+    source: FlowGraphNode,
+    target: FlowGraphNode,
+    style?: CSSProperties,
+  ) => Edge
   newFlowDataFromRuleItem: (
     commonRule: CommonRule,
-    getSourceNodes: () => Array<Node>,
-    getSinkNodes: () => Array<Node>,
+    getSourceNodes: () => Array<FlowGraphNode>,
+    getSinkNodes: () => Array<FlowGraphNode>,
   ) => {
     nodes: GroupedNode
     edges: Edge[]
@@ -227,16 +236,22 @@ export default (
       return acc
     }, [])
   }
-  const generateNodeBaseNormalFieldExpressions = (fieldExpressions: string): Node | undefined => {
+  const setNodeLabel = (node: FlowGraphNode, label: string) => {
+    node.label = label
+    node.data.label = label
+    return node
+  }
+  const generateNodeBaseNormalFieldExpressions = (
+    fieldExpressions: string,
+  ): FlowGraphNode | undefined => {
     const formData = generateFunctionFormFromExpression(fieldExpressions)
     if (!formData) {
       return
     }
     const editedWay = detectFieldsExpressionsEditedWay(formData)
-    const node = {
+    const node: FlowGraphNode = {
       id: createRandomString(),
       ...getTypeCommonData(NodeType.Processing),
-      label: getCommonTypeLabel(ProcessingType.Function),
       position: { x: 0, y: 0 },
       data: {
         specificType: ProcessingType.Function,
@@ -248,19 +263,21 @@ export default (
         desc: '',
       },
     }
+    setNodeLabel(node, getCommonTypeLabel(ProcessingType.Function))
     node.data.desc = getNodeInfoFunc(node)
     return node
   }
-  const generateNodeBaseAIFieldExpression = (fieldExpression: string): Node | undefined => {
+  const generateNodeBaseAIFieldExpression = (
+    fieldExpression: string,
+  ): FlowGraphNode | undefined => {
     const match = fieldExpression.match(aiExpressionReg)
     if (!match?.groups) {
       return
     }
     const { name, alias, input } = match.groups
-    const node = {
+    const node: FlowGraphNode = {
       id: createRandomString(),
       ...getTypeCommonData(NodeType.Processing),
-      label: name,
       position: { x: 0, y: 0 },
       data: {
         specificType: AI_PLACEHOLDER_TYPE,
@@ -272,7 +289,7 @@ export default (
         desc: '',
       },
     }
-    return node
+    return setNodeLabel(node, name)
   }
   /**
    * @returns function node and ai nodes
@@ -280,14 +297,14 @@ export default (
   const generateNodesBaseFieldsExpressions = (fieldsExpressions: string) => {
     const expressionArr = splitOnComma(fieldsExpressions).map((item) => trimSpacesAndLFs(item))
     const chunkedExpressionArr = chunkExpressionArr(expressionArr)
-    const nodes: Array<Node> = []
+    const nodes: Array<FlowGraphNode> = []
     chunkedExpressionArr.forEach((expressionArr) => {
       const isAI = aiExpressionReg.test(expressionArr[expressionArr.length - 1])
       if (isAI) {
         nodes.push(
           ...(expressionArr
             .map((expression) => generateNodeBaseAIFieldExpression(expression))
-            .filter(Boolean) as Array<Node>),
+            .filter(Boolean) as Array<FlowGraphNode>),
         )
       } else {
         const normalNode = generateNodeBaseNormalFieldExpressions(expressionArr.join(','))
@@ -321,13 +338,13 @@ export default (
   }
 
   const addAIRecordToAINode = (
-    node: Node,
+    node: FlowGraphNode,
     provider?: AIProviderForm,
     completion?: AICompletionProfile,
   ) => {
     if (isAIType(node.data.specificType) && provider && completion) {
       const nodeType = getAiNodeSpecificType(provider, completion)
-      node.label = getCommonTypeLabel(nodeType)
+      setNodeLabel(node, getCommonTypeLabel(nodeType))
       node.data.specificType = nodeType
       node.data.formData = {
         ...node.data.formData,
@@ -384,21 +401,21 @@ export default (
   const generateNodesBaseRuleFrom = (
     fromArr: Array<string>,
     getTypeLabel: (type: string) => string,
-    getNodeInfo: (node: Node) => string,
+    getNodeInfo: (node: FlowGraphNode) => string,
     getSpecificType: (type: string) => string,
   ) => {
-    return fromArr.reduce((arr: Array<Node>, fromItem): Array<Node> => {
+    return fromArr.reduce((arr: Array<FlowGraphNode>, fromItem): Array<FlowGraphNode> => {
       const type = detectInputType(fromItem)
       const formData = getFormDataByType(type, fromItem)
 
       const specificType = getSpecificType(type)
-      const node = {
+      const node: FlowGraphNode = {
         id: createRandomString(),
         ...getTypeCommonData(NodeType.Source),
-        label: getTypeLabel(specificType),
         position: { x: 0, y: 0 },
         data: { specificType, formData, desc: '' },
       }
+      setNodeLabel(node, getTypeLabel(specificType))
       node.data.desc = getNodeInfo(node)
       arr.push(node)
       return arr
@@ -421,7 +438,7 @@ export default (
   /**
    * generate filter node
    */
-  const generateNodeBaseWhereData = (whereStr: string): Node => {
+  const generateNodeBaseWhereData = (whereStr: string): FlowGraphNode => {
     // !!! If the filter form data cannot be created correctly, it will create an empty form
     let filterForm = createFilterFormData()
     let editedWay = EditedWay.Form
@@ -431,10 +448,9 @@ export default (
     } catch (error) {
       editedWay = EditedWay.SQL
     }
-    const node = {
+    const node: FlowGraphNode = {
       id: createRandomString(),
       ...getTypeCommonData(NodeType.Processing),
-      label: getCommonTypeLabel(ProcessingType.Filter),
       position: { x: 0, y: 0 },
       data: {
         specificType: ProcessingType.Filter,
@@ -446,6 +462,7 @@ export default (
         desc: '',
       },
     }
+    setNodeLabel(node, getCommonTypeLabel(ProcessingType.Filter))
     node.data.desc = getNodeInfoFunc(node)
     return node
   }
@@ -466,8 +483,8 @@ export default (
    */
   const newFlowDataFromRuleItem = (
     commonRule: CommonRule,
-    getSourceNodes: () => Array<Node>,
-    getSinkNodes: () => Array<Node>,
+    getSourceNodes: () => Array<FlowGraphNode>,
+    getSinkNodes: () => Array<FlowGraphNode>,
   ): { nodes: GroupedNode; edges: Edge[] } => {
     const { from, sql } = commonRule
     const nodes: GroupedNode = createInitNodes()
@@ -492,8 +509,13 @@ export default (
     return { nodes, edges }
   }
 
-  const generateEdgeId = (source: Node, target: Node) => `${source.id}-${target.id}`
-  const generateEdgeFromTwoNodes = (source: Node, target: Node, style = {}): Edge => ({
+  const generateEdgeId = (source: FlowGraphNode, target: FlowGraphNode) =>
+    `${source.id}-${target.id}`
+  const generateEdgeFromTwoNodes = (
+    source: FlowGraphNode,
+    target: FlowGraphNode,
+    style = {},
+  ): Edge => ({
     id: generateEdgeId(source, target),
     source: source.id,
     target: target.id,
@@ -501,9 +523,9 @@ export default (
   })
 
   /* ACTIONS */
-  const generateFallbackEdge = (source: Node, target: Node) =>
+  const generateFallbackEdge = (source: FlowGraphNode, target: FlowGraphNode) =>
     generateEdgeFromTwoNodes(source, target, FALLBACK_EDGE_STYLE)
-  const addFallbackFlagToNodes = (nodes: Array<Node>) => {
+  const addFallbackFlagToNodes = (nodes: Array<FlowGraphNode>) => {
     nodes.forEach((node) => {
       node.data.isFallback = true
     })
@@ -573,7 +595,7 @@ export default (
     targets: [edge.target],
   })
 
-  const convertNodeToElkNode = (node: Node) => {
+  const convertNodeToElkNode = (node: FlowGraphNode) => {
     let layoutOptions = {}
     if (node.type === FlowNodeType.Input) {
       layoutOptions = {
@@ -663,7 +685,7 @@ export default (
    * Method: Split by connected components, run the shared ELK layout for each, and then stack them vertically using y-offsets.
    */
   const countNodesPosition = async (nodes: GroupedNode, edgeArr: Array<Edge>) => {
-    const allNodes = Object.values(nodes).flat().filter(Boolean) as Array<Node>
+    const allNodes = Object.values(nodes).flat().filter(Boolean) as Array<FlowGraphNode>
     if (!allNodes.length) {
       return
     }
@@ -695,7 +717,7 @@ export default (
 
       await countComponentNodesPosition(compNodes, compEdges)
 
-      const laidOutNodes = Object.values(compNodes).flat().filter(Boolean) as Array<Node>
+      const laidOutNodes = Object.values(compNodes).flat().filter(Boolean) as Array<FlowGraphNode>
       if (!laidOutNodes.length) {
         continue
       }
@@ -710,7 +732,7 @@ export default (
         minX = Math.min(minX, x)
         minY = Math.min(minY, y)
         const specificType = node.data?.specificType ?? undefined
-        const h = getNodeHeight(specificType) ?? 66
+        const h = getNodeHeight(specificType ?? '') ?? 66
         maxY = Math.max(maxY, y + h)
       })
 
@@ -725,14 +747,14 @@ export default (
     }
   }
 
-  const isRemovedBridge = (node: Node) =>
+  const isRemovedBridge = (node: FlowGraphNode) =>
     isBridgerNode(node) && Object.keys(node.data?.formData || {}).length < 3
 
   /* BRIDGE */
   /**
    * if is remove bridge, add flag and class
    */
-  const addFlagToRemovedBridgeNode = (node: Node) => {
+  const addFlagToRemovedBridgeNode = (node: FlowGraphNode) => {
     if (isRemovedBridge(node)) {
       node.class = (node.class || '') + ' is-disabled'
       node.data.isRemoved = true
@@ -740,13 +762,13 @@ export default (
     return node
   }
 
-  const isRemovedAINode = (node: Node) => {
+  const isRemovedAINode = (node: FlowGraphNode) => {
     if (isAIType(node.data.specificType)) {
-      return !node.data.formData.provider_name
+      return !node.data.formData?.provider_name
     }
     return false
   }
-  const addFlagToRemovedAINode = (node: Node) => {
+  const addFlagToRemovedAINode = (node: FlowGraphNode) => {
     if (isRemovedAINode(node)) {
       node.class = (node.class || '') + ' is-disabled'
       node.data.isRemoved = true

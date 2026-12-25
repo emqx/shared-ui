@@ -7,7 +7,7 @@ import {
   FallbackActionKind,
   FlowNodeType,
 } from '@emqx/shared-ui-constants'
-import type { Position, Edge, Node, ElementData, GraphEdge } from '@vue-flow/core'
+import type { Position, Edge, Node } from '@xyflow/vue'
 
 export type FetchSuggestionsCallback = (result: Array<{ value: string }>) => void
 
@@ -88,16 +88,37 @@ export interface FallbackActionReference {
 
 export type FallbackAction = FallbackActionRepublish | FallbackActionReference
 
+export type FlowNodeData = {
+  label?: string
+  specificType: string
+  isCreated?: boolean
+  isChanged?: boolean
+  isRemoved?: boolean
+  /**
+   * This value is true when acting as a fallback for any node
+   */
+  isFallback?: boolean
+  desc?: string
+  formData: any
+}
+
+export type FlowGraphNode = Node<FlowNodeData> & {
+  /**
+   * @deprecated `@xyflow/vue` v2 node slots do not forward top-level `label`; use `data.label` instead.
+   */
+  label?: string
+}
+
 /**
  * Sort by column
  * ‼️‼️‼️‼️‼️ Note that since the AI part is essentially a function, it is grouped together in the function part
  */
 export type GroupedNode = {
-  [NodeType.Source]: Array<Node>
-  [ProcessingType.Filter]: Array<Node>
-  [ProcessingType.Function]: Array<Node>
-  [NodeType.Sink]: Array<Node>
-  [NodeType.Fallback]?: Array<Node>
+  [NodeType.Source]: Array<FlowGraphNode>
+  [ProcessingType.Filter]: Array<FlowGraphNode>
+  [ProcessingType.Function]: Array<FlowGraphNode>
+  [NodeType.Sink]: Array<FlowGraphNode>
+  [NodeType.Fallback]?: Array<FlowGraphNode>
 }
 
 export interface AITransportOptions {
@@ -196,29 +217,20 @@ export type FlowDataItemForSubmit<T> = {
 
 export type BridgeData = FlowDataItemForSubmit<Record<string, any>>
 
-export type ConnectionEdge =
-  | GraphEdge<ElementData>
-  | Pick<GraphEdge<ElementData>, 'source' | 'sourceNode' | 'target' | 'targetNode'>
-
 export interface NodeData {
   id: string
   type: FlowNodeType
-  data: {
-    specificType: string
-    isCreated?: boolean
-    isChanged?: boolean
-    /**
-     * This value is true when acting as a fallback for any node
-     */
-    isFallback?: boolean
-    formData: any
-  }
+  data: FlowNodeData
 }
 
-export type EdgeData = Pick<
-  GraphEdge<ElementData>,
-  'source' | 'sourceNode' | 'target' | 'targetNode'
->
+export interface EdgeData {
+  source: string
+  target: string
+  sourceNode: FlowGraphNode
+  targetNode: FlowGraphNode
+}
+
+export type ConnectionEdge = EdgeData
 
 export type NodesAfterGroup = Record<FlowNodeType, Array<NodeData>>
 

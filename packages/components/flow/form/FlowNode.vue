@@ -14,7 +14,7 @@
     <div class="node-bd" :title="isAINode ? undefined : data.data.desc">
       <p class="label vertical-align-center">
         <span>
-          {{ nodeLabel || data.label }}
+          {{ nodeLabel || data.data?.label || data.label }}
         </span>
         <span class="extra" v-if="isDisconnectedActionOrSource">
           (<slot name="label-extra">
@@ -49,7 +49,8 @@
 import { Component, computed, PropType } from 'vue'
 import { ElIcon } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { Handle, Position, type Node } from '@vue-flow/core'
+import { Handle, Position } from '@xyflow/vue'
+import type { FlowGraphNode } from '../types'
 import { FlowConnectionStatus, FlowNodeType } from '@emqx/shared-ui-constants'
 import useFlowNode from '../composables/useFlowNode'
 import useActionAndSourceStatus from '../composables/useActionAndSourceStatus'
@@ -87,7 +88,7 @@ const props = defineProps({
 const { isBridgerNode, isWithFallbackNodes, isAIType } = useFlowNode()
 const { getActionStatusLabel } = useActionAndSourceStatus()
 
-const withFallbackNodes = computed(() => isWithFallbackNodes(props.data as Node))
+const withFallbackNodes = computed(() => isWithFallbackNodes(props.data as FlowGraphNode))
 const isActionNodeButNotFallback = computed(() => {
   if (props.data?.type !== FlowNodeType.Output || !props.supportFallbackActions) {
     return false
@@ -162,7 +163,7 @@ const isAINode = computed(() => isAIType(props.data?.data?.specificType))
 }
 .vue-flow__handle {
   &.is-error {
-    --vf-handle: var(--el-color-danger);
+    --xy-handle-background-color: var(--el-color-danger);
   }
 }
 </style>

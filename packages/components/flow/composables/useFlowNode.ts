@@ -1,4 +1,4 @@
-import { Position, type Node } from '@vue-flow/core'
+import { Position } from '@xyflow/vue'
 import {
   AI_PLACEHOLDER_TYPE,
   BridgeType,
@@ -12,7 +12,13 @@ import {
   SourceTypeAllMsgsAndEvents,
 } from '@emqx/shared-ui-constants'
 import { useFlowLocale } from './useFlowLocale'
-import type { FilterFormData, FilterFormType, NodeItem, PositionData } from '../types'
+import type {
+  FilterFormData,
+  FilterFormType,
+  FlowGraphNode,
+  NodeItem,
+  PositionData,
+} from '../types'
 
 export interface FlowNodeOptions {
   /** Additional processing nodes to expose. Existing consumers keep the default list. */
@@ -28,14 +34,14 @@ export default (
   getNodeClass: (type: NodeType) => string
   getFlowNodeHookPosition: (nodeType: FlowNodeType) => PositionData
   getTypeCommonData: (type: NodeType) => { type: FlowNodeType; class: string } & PositionData
-  isBridgerNode: (node: Partial<Node>) => boolean
-  isActionBridgeNode: (node: Partial<Node>) => boolean
-  isWithFallbackNodes: (node: Node) => boolean
+  isBridgerNode: (node: Partial<FlowGraphNode>) => boolean
+  isActionBridgeNode: (node: Partial<FlowGraphNode>) => boolean
+  isWithFallbackNodes: (node: FlowGraphNode) => boolean
   isBridgeType: (type: string) => boolean
   isAIType: (type: string) => boolean
   isLikeFunctionType: (type: string) => boolean
   getCommonTypeLabel: (specificType: string) => string
-  getNodeInfoFunc: (node: Node, getEventLabel?: (event: string) => string) => string
+  getNodeInfoFunc: (node: FlowGraphNode, getEventLabel?: (event: string) => string) => string
 } => {
   const { t } = useFlowLocale()
 
@@ -116,22 +122,25 @@ export default (
     FrontendSourceType.Event,
     SourceTypeAllMsgsAndEvents,
   ]
-  const isNotBridgeSinkNodeTypes = [FrontendSinkType.Console, FrontendSinkType.Republish]
+  const isNotBridgeSinkNodeTypes: Array<string> = [
+    FrontendSinkType.Console,
+    FrontendSinkType.Republish,
+  ]
   /**
    * ‼️‼️‼️ bridge node contains source and action node
    */
-  const isBridgerNode = ({ type, data }: Partial<Node>): boolean => {
+  const isBridgerNode = ({ type, data }: Partial<FlowGraphNode>): boolean => {
     const { specificType } = data || {}
     return (
       (type === FlowNodeType.Input &&
-        !isNotBridgeSourceNodeSpecificTypes.includes(specificType as string)) ||
-      (type === FlowNodeType.Output && !isNotBridgeSinkNodeTypes.includes(specificType))
+        !isNotBridgeSourceNodeSpecificTypes.includes(specificType ?? '')) ||
+      (type === FlowNodeType.Output && !isNotBridgeSinkNodeTypes.includes(specificType ?? ''))
     )
   }
-  const isActionBridgeNode = (node: Partial<Node>): boolean =>
+  const isActionBridgeNode = (node: Partial<FlowGraphNode>): boolean =>
     node.type === FlowNodeType.Output && isBridgerNode(node)
 
-  const isWithFallbackNodes = (node?: Node) => {
+  const isWithFallbackNodes = (node?: FlowGraphNode) => {
     if (!node || node?.type !== FlowNodeType.Output || !isBridgerNode(node)) {
       return false
     }
@@ -171,7 +180,10 @@ export default (
     return `${num} ${t('flow.condition', num)}`
   }
 
-  const getNodeInfoFunc = (node: Node, getEventLabel?: (event: string) => string): string => {
+  const getNodeInfoFunc = (
+    node: FlowGraphNode,
+    getEventLabel?: (event: string) => string,
+  ): string => {
     const { specificType, formData } = node.data
     if (!specificType || !formData) {
       return ''
