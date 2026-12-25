@@ -1,5 +1,19 @@
 # @emqx/shared-ui-components
 
+## 0.1.0
+
+### Minor Changes
+
+- **Breaking change for Flow consumers.** Replace `@vue-flow/core` with `@xyflow/vue@^2.1.0` for canvases that render shared Flow nodes or edges. Upgrade the canvas and shared components together so they use the same Vue Flow provider.
+
+  - Bind `v-model:nodes` and `v-model:edges` separately and import `@xyflow/vue/dist/style.css`. Use `setupVueFlow()` when a parent component needs access to the canvas. `FlowGuide` still accepts a mixed `guideFlowData` array and exposes `fitView()`.
+  - Use `FlowGraphNode` and `FlowNodeData` for custom nodes. Pass titles through `data.label` or the `nodeLabel` prop. Generated nodes retain the deprecated top-level `label` for compatibility, but v2 node slots do not forward it.
+  - When validating connections or serializing a flow, resolve each edge's `source` and `target` IDs to `sourceNode` and `targetNode` as required by `EdgeData`.
+
+- Fix native Node.js ESM imports by using the full `elkjs/lib/elk.bundled.js` path.
+
+- Update the `@emqx/shared-ui-utils` peer dependency to `~0.0.30`.
+
 ## 0.0.21
 
 ### Patch Changes
