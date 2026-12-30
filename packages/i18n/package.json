@@ -44,6 +44,9 @@
       "require": "./dist/zh-TW/flow.cjs"
     }
   },
+  "devDependencies": {
+    "@intlify/message-compiler": "^11.5.2"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && vite build --config vite.locales.config.ts",

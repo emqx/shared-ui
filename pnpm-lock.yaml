@@ -300,7 +300,11 @@ importers:
 
   packages/constants: {}
 
-  packages/i18n: {}
+  packages/i18n:
+    devDependencies:
+      '@intlify/message-compiler':
+        specifier: ^11.5.2
+        version: 11.5.2
 
   packages/utils:
     dependencies:
