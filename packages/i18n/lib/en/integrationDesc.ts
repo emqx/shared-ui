@@ -775,9 +775,9 @@ Note: this parameter only takes effect when the <code>Driver Type</code> set to 
       'Applies when TLS is enabled. <code>starttls</code> (default) receives the NATS <code>INFO</code> frame over TCP before upgrading to TLS. <code>first</code> starts TLS before exchanging NATS protocol data and requires a server configured for TLS-first.',
     ssl: 'TLS settings for the NATS connection. TLS is enabled by default. Set <code>ssl.enable = false</code> when connecting to a server without TLS.',
     subject:
-      'NATS subject to publish to. Supports EMQX templates, for example <code>events.${.topic}</code>. The rendered subject must be a valid NATS publish subject.',
+      "NATS subject to publish to. Supports EMQX templates, for example <code>events.${'{'}.topic{'}'}</code>. The rendered subject must be a valid NATS publish subject.",
     payload_template:
-      'Template for the published payload. Defaults to <code>${.payload}</code>. Use <code>${.}</code> to serialize the complete rule input.',
+      "Template for the published payload. Defaults to <code>${'{'}.payload{'}'}</code>. Use <code>${'{'}.{'}'}</code> to serialize the complete rule input.",
     headers:
       'List of NATS header key/value templates. Both keys and values support EMQX templates. Publishing with headers fails if the server does not advertise header support.',
     key: 'Template used to render the NATS header name.',

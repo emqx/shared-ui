@@ -696,9 +696,9 @@ export const zhIntegrationDesc: Record<string, Record<string, string>> = {
       '仅在启用 TLS 时生效。<code>starttls</code>（默认）先通过 TCP 接收 NATS <code>INFO</code> 帧，再升级到 TLS。<code>first</code> 在交换 NATS 协议数据之前进行 TLS 握手，要求服务器配置为 TLS-first。',
     ssl: 'NATS 连接的 TLS 配置，默认启用 TLS。连接不支持 TLS 的服务器时，请设置 <code>ssl.enable = false</code>。',
     subject:
-      '消息发布的目标 NATS subject，支持 EMQX 模板，例如 <code>events.${.topic}</code>。渲染结果必须是合法的 NATS 发布 subject。',
+      "消息发布的目标 NATS subject，支持 EMQX 模板，例如 <code>events.${'{'}.topic{'}'}</code>。渲染结果必须是合法的 NATS 发布 subject。",
     payload_template:
-      '发布消息的内容模板，默认为 <code>${.payload}</code>。使用 <code>${.}</code> 可将完整规则输入序列化为消息内容。',
+      "发布消息的内容模板，默认为 <code>${'{'}.payload{'}'}</code>。使用 <code>${'{'}.{'}'}</code> 可将完整规则输入序列化为消息内容。",
     headers:
       'NATS 消息头键值模板列表，名称和值均支持 EMQX 模板。服务器未声明支持消息头时，携带消息头的发布操作会失败。',
     key: '用于渲染 NATS 消息头名称的模板。',
