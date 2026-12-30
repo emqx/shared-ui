@@ -694,9 +694,9 @@ export const zhTWIntegrationDesc: Record<string, Record<string, string>> = {
       '僅在啟用 TLS 時生效。<code>starttls</code>（預設）先透過 TCP 接收 NATS <code>INFO</code> 框架，再升級至 TLS。<code>first</code> 在交換 NATS 協定資料之前進行 TLS 交握，要求伺服器設定為 TLS-first。',
     ssl: 'NATS 連線的 TLS 設定，預設啟用 TLS。連線至不支援 TLS 的伺服器時，請設定 <code>ssl.enable = false</code>。',
     subject:
-      '訊息發布的目標 NATS subject，支援 EMQX 範本，例如 <code>events.${.topic}</code>。轉譯結果必須是合法的 NATS 發布 subject。',
+      "訊息發布的目標 NATS subject，支援 EMQX 範本，例如 <code>events.${'{'}.topic{'}'}</code>。轉譯結果必須是合法的 NATS 發布 subject。",
     payload_template:
-      '發布訊息的內容範本，預設為 <code>${.payload}</code>。使用 <code>${.}</code> 可將完整規則輸入序列化為訊息內容。',
+      "發布訊息的內容範本，預設為 <code>${'{'}.payload{'}'}</code>。使用 <code>${'{'}.{'}'}</code> 可將完整規則輸入序列化為訊息內容。",
     headers:
       'NATS 訊息標頭鍵值範本清單，名稱和值均支援 EMQX 範本。伺服器未宣告支援訊息標頭時，攜帶訊息標頭的發布操作會失敗。',
     key: '用於轉譯 NATS 訊息標頭名稱的範本。',
